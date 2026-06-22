@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Bus - Bus Booking App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 700px; margin: 0 auto; }
+        .back-btn { display: inline-block; margin-bottom: 20px; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; }
+        .booking-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 10px; }
+        .bus-summary { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 30px; border-left: 4px solid #667eea; }
+        .bus-summary p { color: #666; margin: 5px 0; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: bold; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        input:focus, select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 5px rgba(102, 126, 234, 0.1); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .price-summary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; text-align: center; }
+        .price-summary .label { font-size: 14px; opacity: 0.9; }
+        .price-summary .amount { font-size: 32px; font-weight: bold; }
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'booking:bus_list' %}" class="back-btn">← Back to Buses</a>
+        
+        <div class="booking-card">
+            <h1>🎫 Complete Your Booking</h1>
+            
+            <div class="bus-summary">
+                <p><strong>{{ bus.name }}</strong></p>
+                <p>{{ bus.source }} → {{ bus.destination }}</p>
+                <p>Departure: {{ bus.departure_time }} | Arrival: {{ bus.arrival_time }}</p>
+                <p>Available Seats: {{ bus.available_seats }}</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="passenger_name">Passenger Name</label>
+                    <input type="text" id="passenger_name" name="passenger_name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="passenger_email">Email</label>
+                        <input type="email" id="passenger_email" name="passenger_email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="passenger_phone">Phone</label>
+                        <input type="tel" id="passenger_phone" name="passenger_phone" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="seats_booked">Number of Seats</label>
+                    <input type="number" id="seats_booked" name="seats_booked" min="1" max="{{ bus.available_seats }}" value="1" required onchange="updatePrice()">
+                </div>
+
+                <div class="price-summary">
+                    <div class="label">Total Price</div>
+                    <div class="amount">₹<span id="total_price">{{ bus.price }}</span></div>
+                </div>
+
+                <button type="submit">✓ Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function updatePrice() {
+            const seats = document.getElementById('seats_booked').value;
+            const pricePerSeat = {{ bus.price }};
+            const totalPrice = seats * pricePerSeat;
+            document.getElementById('total_price').textContent = totalPrice;
+        }
+    </script>
+</body>
+</html>

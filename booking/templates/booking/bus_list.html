@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Buses - Bus Booking App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+        h1 { margin-bottom: 10px; }
+        .filter-info { font-size: 14px; opacity: 0.9; }
+        .back-btn { display: inline-block; margin-bottom: 20px; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; }
+        .bus-card { background: white; padding: 20px; margin-bottom: 15px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .bus-info h3 { color: #333; margin-bottom: 10px; }
+        .bus-details { color: #666; font-size: 14px; line-height: 1.8; }
+        .price-section { text-align: right; }
+        .price { font-size: 24px; font-weight: bold; color: #667eea; margin-bottom: 10px; }
+        .seats { color: #999; font-size: 14px; margin-bottom: 10px; }
+        .book-btn { padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-weight: bold; }
+        .book-btn:hover { opacity: 0.9; }
+        .no-buses { text-align: center; padding: 40px; background: white; border-radius: 10px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'booking:home' %}" class="back-btn">← Back to Search</a>
+        
+        <header>
+            <h1>🚌 Available Buses</h1>
+            {% if source or destination %}
+            <div class="filter-info">
+                {% if source %}From: <strong>{{ source }}</strong>{% endif %}
+                {% if destination %} → To: <strong>{{ destination }}</strong>{% endif %}
+            </div>
+            {% endif %}
+        </header>
+
+        {% if buses %}
+            {% for bus in buses %}
+            <div class="bus-card">
+                <div class="bus-info">
+                    <h3>{{ bus.name }}</h3>
+                    <div class="bus-details">
+                        <p><strong>Route:</strong> {{ bus.source }} → {{ bus.destination }}</p>
+                        <p><strong>Departure:</strong> {{ bus.departure_time }}</p>
+                        <p><strong>Arrival:</strong> {{ bus.arrival_time }}</p>
+                    </div>
+                </div>
+                <div class="price-section">
+                    <div class="price">₹{{ bus.price }}</div>
+                    <div class="seats">{{ bus.available_seats }} seats available</div>
+                    <a href="{% url 'booking:book_bus' bus.id %}" class="book-btn">Book Now</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-buses">
+                <h2>No buses found</h2>
+                <p>Try searching for different cities</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
